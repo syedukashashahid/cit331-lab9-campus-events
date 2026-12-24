@@ -43,3 +43,16 @@ ISO YYYY-MM-DD puts largest units first with zero-padding, so alphabetical order
  Printing raw $_GET["msg"] would allow reflected XSS or spoofed notices; whitelisting allows only fixed safe strings.
 4. Which array functions calculate the statistics?
  count(), array_filter(), array_sum(), array_column(), and array_count_values().
+
+
+## Task 4: add
+1. What is Post-Redirect-Get and which problem does it solve?
+ After a valid POST, the server redirects to a GET URL so refreshing the page repeats the GET instead of resubmitting and duplicating the event.
+2. Which function validated the seats? What does it return for "ten"?
+ filter_var() with FILTER_VALIDATE_INT and min_range/max_range options; it returns false for "ten".
+3. How is the date validated (two checks)? 
+First, DateTimeImmutable::createFromFormat("!Y-m-d", $old["date"]) must succeed and format back identically to $old["date"]; second, it must not be earlier than new DateTimeImmutable("today").
+4. What was the message when I changed the category value in DevTools?
+ "Choose a category from the list."
+5. Where should text be escaped: when it is saved or when it is printed? Why?
+ When it is printed, so stored data remains exact for non-HTML outputs (such as CSV or JSON) while HTML output is protected against XSS.
