@@ -56,3 +56,22 @@ First, DateTimeImmutable::createFromFormat("!Y-m-d", $old["date"]) must succeed 
  "Choose a category from the list."
 5. Where should text be escaped: when it is saved or when it is printed? Why?
  When it is printed, so stored data remains exact for non-HTML outputs (such as CSV or JSON) while HTML output is protected against XSS.
+
+
+## Task 5: delete and export
+
+| Address | Status | What the page shows |
+| events.php | 200 | The events list page with stats, filters, and table |
+| delete.php (typed in the address bar) | 405 | 405 Method Not Allowed: use the Delete button on the events page. |
+| nonexistent.php | 404 | Apache Not Found page |
+| data/events.json | 403 | Apache Forbidden page |
+| export.php | 200 | Triggers download of events-YYYY-MM-DD.csv |
+
+1. Why must delete use POST?
+ GET requests can be prefetched by browsers, crawled by bots, or triggered via an image tag; state-changing actions must use POST.
+2. What do the two headers in export.php do?
+ Content-Type declares UTF-8 CSV data, and Content-Disposition: attachment tells the browser to download it with the given filename instead of displaying it inline.
+3. Why does delete.php use basename() before unlink()?
+ It strips any directory components (such as ../) so only a file inside uploads/ can be deleted.
+4. What does fputcsv do for a value that contains a comma? 
+It wraps the field in double quotes (and doubles any internal quotes) so spreadsheets keep it in one cell.
