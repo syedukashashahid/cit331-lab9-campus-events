@@ -24,3 +24,22 @@ So visitors cannot directly download data/events.json over HTTP while PHP can st
 Events before: 6, Next id: 7, Saved with a temporary event: yes, Events while the temporary one exists: 7, findEvent(7) found it: yes, Restored the original list: yes, Events after restoring: 6.
 5. What would happen to the data if two visitors saved at the same instant without a lock? 
 Their writes could interleave or overwrite each other, corrupting the JSON file or losing one visitor's changes.
+
+
+## Task 3: list
+
+| Address | Events shown |
+| category=Workshop | 2 |
+| when=upcoming | 4 |
+| when=past | 2 |
+| q=lab | 4 |
+| category=Talk&when=past | 0 |
+
+1. What does `use ($category, $when, $q, $today)` do in the filter function?
+ It imports those outer-scope variables into the anonymous closure so the filter callback can read them.
+2. Why is the date compared as a string ("2027-01-12" < "2027-02-01") and why does this work? 
+ISO YYYY-MM-DD puts largest units first with zero-padding, so alphabetical order matches chronological order.
+3. Why are the flash messages looked up in an array instead of printed?
+ Printing raw $_GET["msg"] would allow reflected XSS or spoofed notices; whitelisting allows only fixed safe strings.
+4. Which array functions calculate the statistics?
+ count(), array_filter(), array_sum(), array_column(), and array_count_values().
