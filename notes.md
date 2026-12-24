@@ -75,3 +75,20 @@ First, DateTimeImmutable::createFromFormat("!Y-m-d", $old["date"]) must succeed 
  It strips any directory components (such as ../) so only a file inside uploads/ can be deleted.
 4. What does fputcsv do for a value that contains a comma? 
 It wraps the field in double quotes (and doubles any internal quotes) so spreadsheets keep it in one cell.
+
+
+## Task 6: upload
+
+| Test | Result |
+| Normal PNG | Saved with a random 16-hex-character filename and shown as a thumbnail |
+| File over 1 MB | Rejected with "The poster must be smaller than 1 MB." |
+| fake.jpg (really text) | Rejected with "The poster must be a real JPG, PNG or WEBP image." |
+| shell.png (really PHP) | Rejected with "The poster must be a real JPG, PNG or WEBP image." |
+
+1. Why is the real type checked with finfo and not with the file name or the browser's type? 
+Both the extension and the client-supplied MIME header can be forged, whereas finfo inspects the file bytes on disk.
+2. Why does the file get a random name? 
+To prevent path traversal, dangerous double extensions, and overwriting existing files.
+3. What does .htaccess in uploads protect against?
+ It blocks execution of PHP script extensions and disables directory listing (Options -Indexes).
+4. Which PHP settings limit upload size? upload_max_filesize and post_max_size in php.ini.
