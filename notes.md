@@ -92,3 +92,18 @@ To prevent path traversal, dangerous double extensions, and overwriting existing
 3. What does .htaccess in uploads protect against?
  It blocks execution of PHP script extensions and disables directory listing (Options -Indexes).
 4. Which PHP settings limit upload size? upload_max_filesize and post_max_size in php.ini.
+
+
+## Task 7: attack table
+
+| # | What I did | What happened | Code that stopped it |
+| 1 | Added an event with title <img src=x onerror=alert(1)> | Rendered as literal text with no alert | e() using htmlspecialchars(..., ENT_QUOTES, "UTF-8") in events.php |
+| 2 | Opened events.php?q=<script>alert(1)</script> | Rendered as literal text inside the search input | value="<?= e($q) ?>" in events.php |
+| 3 | Opened delete.php directly in the address bar | Returned HTTP 405 and changed no data | $_SERVER["REQUEST_METHOD"] !== "POST" check and http_response_code(405) in delete.php |
+| 4 | Sent POST to delete.php with id=abc via DevTools | Redirected to events.php?msg=notfound with no data changed | filter_var($_POST["id"] ?? "", FILTER_VALIDATE_INT) in delete.php |
+| 5 | Uploaded a 2 MB image | Rejected with size error message; nothing saved | $file["size"] > 1_000_000 check in add.php |
+| 6 | Uploaded a text file renamed to .png | Rejected with real image error message; nothing saved | finfo(FILEINFO_MIME_TYPE) and getimagesize() checks in add.php |
+| 7 | Opened data/events.json and uploads/ in the browser | Returned 403 Forbidden and refused directory listing | Require all denied in data/.htaccess and Options -Indexes in uploads/.htaccess |
+| 8 | Opened api/events.php?id=1%20OR%201=1 | Returned HTTP 404 JSON error {"error":"Event not found"} | filter_var($_GET["id"], FILTER_VALIDATE_INT) and sendJson(..., 404) in api/events.php |
+
+Something I would still improve (hint: CSRF tokens for forms, login for the admin pages, a real database): Add CSRF tokens to POST forms, require authenticated sessions for adding and deleting events, and move storage from JSON to MySQL.
